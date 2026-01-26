@@ -162,6 +162,18 @@ The protocol converter handles key differences between Gemini and OpenAI formats
 | Tools | `tools` array with `functionDeclarations` | `functions` or `tools` array |
 | Response format | `candidates[].content.parts[]` | `choices[].message.content` |
 | Finish reason | Enum values like `STOP`, `MAX_TOKENS` | Strings like `'stop'`, `'length'` |
+| Thinking | `thinkingConfig` with budget/level | Not supported (inherent in models like Claude) |
+
+### Thinking Support
+
+NVIDIA models are configured with thinking enabled to match Gemini's chat experience:
+
+- **Configuration**: All NVIDIA models extend from `chat-base` with `includeThoughts: true` and a thinking budget of 8192 tokens
+- **Claude Models**: Claude Opus 4.5 has inherent thinking capabilities built into the model. The thinking happens internally and is reflected in response quality
+- **API Limitation**: OpenAI-compatible APIs don't have explicit thinking parameters, so the thinking config is preserved on the client side but not sent to the API
+- **Behavior**: Claude models think before responding, which improves reasoning quality, even though the thinking process isn't exposed as separate "thought" tokens in the OpenAI format
+
+This approach ensures consistency with Gemini's interaction model while respecting the capabilities and limitations of OpenAI-compatible APIs.
 
 ### Endpoint Selection
 

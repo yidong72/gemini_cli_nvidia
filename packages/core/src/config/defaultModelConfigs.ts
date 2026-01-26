@@ -220,10 +220,19 @@ export const DEFAULT_MODEL_CONFIGS: ModelConfigServiceConfig = {
       },
     },
     // NVIDIA model configs
+    // Note: Thinking config is enabled for NVIDIA models. For Claude models
+    // (like claude-opus-4-5), thinking is inherent to the model and happens
+    // internally, even though the OpenAI-compatible API doesn't have explicit
+    // thinking parameters. The thinking config ensures consistency with Gemini's
+    // chat experience and enables thought tracking on the client side.
     'nvidia-base': {
-      extends: 'base',
+      extends: 'chat-base',
       modelConfig: {
         generateContentConfig: {
+          thinkingConfig: {
+            includeThoughts: true,
+            thinkingBudget: DEFAULT_THINKING_MODE,
+          },
           temperature: 1,
           topP: 0.95,
         },
