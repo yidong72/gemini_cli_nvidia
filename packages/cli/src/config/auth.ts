@@ -16,6 +16,16 @@ export function validateAuthMethod(authMethod: string): string | null {
     return null;
   }
 
+  if (authMethod === AuthType.USE_NVIDIA) {
+    if (!process.env['NVIDIA_API_KEY']) {
+      return (
+        'When using NVIDIA API, you must specify the NVIDIA_API_KEY environment variable.\n' +
+        'Update your environment and try again (no reload needed if using .env)!'
+      );
+    }
+    return null;
+  }
+
   if (authMethod === AuthType.USE_GEMINI) {
     if (!process.env['GEMINI_API_KEY']) {
       return (

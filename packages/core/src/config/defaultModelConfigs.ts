@@ -219,6 +219,34 @@ export const DEFAULT_MODEL_CONFIGS: ModelConfigServiceConfig = {
         model: 'gemini-2.5-pro',
       },
     },
+    // NVIDIA model configs
+    'nvidia-base': {
+      extends: 'base',
+      modelConfig: {
+        generateContentConfig: {
+          temperature: 1,
+          topP: 0.95,
+        },
+      },
+    },
+    'aws/anthropic/claude-opus-4-5': {
+      extends: 'nvidia-base',
+      modelConfig: {
+        model: 'aws/anthropic/claude-opus-4-5',
+      },
+    },
+    'nvidia/openai/gpt-oss-120b': {
+      extends: 'nvidia-base',
+      modelConfig: {
+        model: 'nvidia/openai/gpt-oss-120b',
+      },
+    },
+    'azure/openai/gpt-5.2-codex': {
+      extends: 'nvidia-base',
+      modelConfig: {
+        model: 'azure/openai/gpt-5.2-codex',
+      },
+    },
   },
   overrides: [
     {

@@ -29,6 +29,22 @@ export const GEMINI_MODEL_ALIAS_FLASH_LITE = 'flash-lite';
 
 export const DEFAULT_GEMINI_EMBEDDING_MODEL = 'gemini-embedding-001';
 
+// NVIDIA model constants
+export const NVIDIA_CLAUDE_OPUS_4_5 = 'aws/anthropic/claude-opus-4-5';
+export const NVIDIA_GPT_OSS_120B = 'nvidia/openai/gpt-oss-120b';
+export const NVIDIA_GPT_5_2_CODEX = 'azure/openai/gpt-5.2-codex';
+
+export const VALID_NVIDIA_MODELS = new Set([
+  NVIDIA_CLAUDE_OPUS_4_5,
+  NVIDIA_GPT_OSS_120B,
+  NVIDIA_GPT_5_2_CODEX,
+]);
+
+// Model aliases for NVIDIA
+export const NVIDIA_MODEL_ALIAS_CLAUDE = 'nvidia:claude';
+export const NVIDIA_MODEL_ALIAS_GPT_OSS = 'nvidia:gpt-oss';
+export const NVIDIA_MODEL_ALIAS_CODEX = 'nvidia:codex';
+
 // Cap the thinking at 8192 to prevent run-away thinking loops.
 export const DEFAULT_THINKING_MODE = 8192;
 
@@ -44,6 +60,20 @@ export function resolveModel(
   requestedModel: string,
   previewFeaturesEnabled: boolean = false,
 ): string {
+  // Handle NVIDIA model aliases
+  switch (requestedModel) {
+    case NVIDIA_MODEL_ALIAS_CLAUDE: {
+      return NVIDIA_CLAUDE_OPUS_4_5;
+    }
+    case NVIDIA_MODEL_ALIAS_GPT_OSS: {
+      return NVIDIA_GPT_OSS_120B;
+    }
+    case NVIDIA_MODEL_ALIAS_CODEX: {
+      return NVIDIA_GPT_5_2_CODEX;
+    }
+  }
+
+  // Handle Gemini model aliases
   switch (requestedModel) {
     case PREVIEW_GEMINI_MODEL_AUTO: {
       return PREVIEW_GEMINI_MODEL;
@@ -170,4 +200,14 @@ export function isAutoModel(model: string): boolean {
  */
 export function supportsMultimodalFunctionResponse(model: string): boolean {
   return model.startsWith('gemini-3-');
+}
+
+/**
+ * Checks if the model is an NVIDIA model.
+ *
+ * @param model The model name to check.
+ * @returns True if the model is an NVIDIA model.
+ */
+export function isNvidiaModel(model: string): boolean {
+  return VALID_NVIDIA_MODELS.has(model);
 }
