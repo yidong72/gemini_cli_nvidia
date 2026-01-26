@@ -15,7 +15,8 @@ import type {
 import { GoogleGenAI } from '@google/genai';
 import { createCodeAssistContentGenerator } from '../code_assist/codeAssist.js';
 import type { Config } from '../config/config.js';
-import { loadApiKey } from './apiKeyCredentialStorage.js';
+import { loadApiKey, loadNvidiaApiKey } from './apiKeyCredentialStorage.js';
+import { OpenAICompatibleContentGenerator } from './openaiCompatibleContentGenerator.js';
 
 import type { UserTierId } from '../code_assist/types.js';
 import { LoggingContentGenerator } from './loggingContentGenerator.js';
@@ -52,6 +53,7 @@ export enum AuthType {
   LOGIN_WITH_GOOGLE = 'oauth-personal',
   USE_GEMINI = 'gemini-api-key',
   USE_VERTEX_AI = 'vertex-ai',
+  USE_NVIDIA = 'nvidia-api-key',
   LEGACY_CLOUD_SHELL = 'cloud-shell',
   COMPUTE_ADC = 'compute-default-credentials',
 }
@@ -61,12 +63,15 @@ export type ContentGeneratorConfig = {
   vertexai?: boolean;
   authType?: AuthType;
   proxy?: string;
+  nvidiaBaseURL?: string;
 };
 
 export async function createContentGeneratorConfig(
   config: Config,
   authType: AuthType | undefined,
 ): Promise<ContentGeneratorConfig> {
+  const nvidiaApiKey =
+    process.env['NVIDIA_API_KEY'] || (await loadNvidiaApiKey()) || undefined;
   const geminiApiKey =
     process.env['GEMINI_API_KEY'] || (await loadApiKey()) || undefined;
   const googleApiKey = process.env['GOOGLE_API_KEY'] || undefined;
@@ -75,17 +80,32 @@ export async function createContentGeneratorConfig(
     process.env['GOOGLE_CLOUD_PROJECT_ID'] ||
     undefined;
   const googleCloudLocation = process.env['GOOGLE_CLOUD_LOCATION'] || undefined;
+  const nvidiaBaseURL =
+    process.env['NVIDIA_BASE_URL'] || 'https://inference-api.nvidia.com/v1';
 
   const contentGeneratorConfig: ContentGeneratorConfig = {
     authType,
     proxy: config?.getProxy(),
+    nvidiaBaseURL,
   };
+
+  // If no authType is specified, prefer NVIDIA if NVIDIA_API_KEY is set
+  if (!authType && nvidiaApiKey) {
+    contentGeneratorConfig.authType = AuthType.USE_NVIDIA;
+    contentGeneratorConfig.apiKey = nvidiaApiKey;
+    return contentGeneratorConfig;
+  }
 
   // If we are using Google auth or we are in Cloud Shell, there is nothing else to validate for now
   if (
     authType === AuthType.LOGIN_WITH_GOOGLE ||
     authType === AuthType.COMPUTE_ADC
   ) {
+    return contentGeneratorConfig;
+  }
+
+  if (authType === AuthType.USE_NVIDIA && nvidiaApiKey) {
+    contentGeneratorConfig.apiKey = nvidiaApiKey;
     return contentGeneratorConfig;
   }
 
@@ -160,6 +180,15 @@ export async function createContentGenerator(
         ),
         gcConfig,
       );
+    }
+
+    if (config.authType === AuthType.USE_NVIDIA) {
+      const nvidiaGenerator = new OpenAICompatibleContentGenerator({
+        apiKey: config.apiKey || '',
+        baseURL: config.nvidiaBaseURL || 'https://inference-api.nvidia.com/v1',
+        defaultModel: gcConfig.getModel(),
+      });
+      return new LoggingContentGenerator(nvidiaGenerator, gcConfig);
     }
 
     if (
