@@ -14,6 +14,7 @@ Successfully added NVIDIA API as a primary provider for Gemini CLI, enabling use
 ✅ **Full Model Support** - All three NVIDIA models are fully integrated
 ✅ **Protocol Conversion** - Seamless translation between Gemini and OpenAI formats
 ✅ **Streaming Support** - Real-time response streaming for supported models
+✅ **Thinking Enabled** - All NVIDIA models configured with thinking support (8192 token budget)
 ✅ **Model Aliases** - User-friendly shortcuts (`nvidia:claude`, `nvidia:gpt-oss`, `nvidia:codex`)
 ✅ **Secure Storage** - API keys stored securely in system keychain
 ✅ **Error Handling** - Clear, actionable error messages
