@@ -225,8 +225,10 @@ export const DEFAULT_MODEL_CONFIGS: ModelConfigServiceConfig = {
     // internally, even though the OpenAI-compatible API doesn't have explicit
     // thinking parameters. The thinking config ensures consistency with Gemini's
     // chat experience and enables thought tracking on the client side.
+    // Claude models via NVIDIA don't accept both temperature and topP, so we
+    // only set temperature and explicitly set topP to undefined to prevent inheritance.
     'nvidia-base': {
-      extends: 'chat-base',
+      extends: 'base',
       modelConfig: {
         generateContentConfig: {
           thinkingConfig: {
@@ -234,7 +236,8 @@ export const DEFAULT_MODEL_CONFIGS: ModelConfigServiceConfig = {
             thinkingBudget: DEFAULT_THINKING_MODE,
           },
           temperature: 1,
-          topP: 0.95,
+          topP: undefined,
+          topK: undefined,
         },
       },
     },

@@ -56,6 +56,12 @@ export class OpenAICompatibleContentGenerator implements ContentGenerator {
       const openaiParams = convertGeminiToOpenAI(request);
       openaiParams.model = request.model || this.defaultModel;
 
+      // Claude models via NVIDIA/litellm don't accept both temperature and top_p
+      // Remove top_p to avoid API errors
+      if (this.isClaudeModel(openaiParams.model) && 'top_p' in openaiParams) {
+        delete openaiParams.top_p;
+      }
+
       // Check if this is a codex model (uses different endpoint)
       const isCodexModel = this.isCodexModel(openaiParams.model);
 
@@ -90,6 +96,12 @@ export class OpenAICompatibleContentGenerator implements ContentGenerator {
 
         const openaiParams = convertGeminiToOpenAI(request);
         openaiParams.model = request.model || self.defaultModel;
+
+        // Claude models via NVIDIA/litellm don't accept both temperature and top_p
+        // Remove top_p to avoid API errors
+        if (self.isClaudeModel(openaiParams.model) && 'top_p' in openaiParams) {
+          delete openaiParams.top_p;
+        }
 
         // Check if this is a codex model
         const isCodexModel = self.isCodexModel(openaiParams.model);
@@ -162,6 +174,13 @@ export class OpenAICompatibleContentGenerator implements ContentGenerator {
   }
 
   /**
+   * Check if the model is a Claude model
+   */
+  private isClaudeModel(model: string): boolean {
+    return model.includes('claude');
+  }
+
+  /**
    * Check if the model is a codex model that uses the responses endpoint
    */
   private isCodexModel(model: string): boolean {
@@ -169,23 +188,61 @@ export class OpenAICompatibleContentGenerator implements ContentGenerator {
   }
 
   /**
-   * Generate content using the responses endpoint (for codex models)
+   * Generate content using the completions endpoint (for codex models)
    */
   private async generateCodexContent(
     openaiParams: any,
   ): Promise<GenerateContentResponse> {
     try {
-      // For codex models, we need to use a different endpoint format
-      // This is a simplified implementation - adjust based on actual NVIDIA API
-      const response = await this.client.chat.completions.create({
-        ...openaiParams,
+      // Codex models use the legacy completions API, not chat completions
+      // Convert messages array to a single prompt string
+      const prompt = this.convertMessagesToPrompt(openaiParams.messages);
+
+      const response = await this.client.completions.create({
+        model: openaiParams.model,
+        prompt: prompt,
+        temperature: openaiParams.temperature,
+        max_tokens: openaiParams.max_tokens,
+        top_p: openaiParams.top_p,
+        stop: openaiParams.stop,
         stream: false,
       });
 
-      return convertOpenAIToGemini(response);
+      // Convert completions response to chat format for our converter
+      const chatResponse: any = {
+        id: response.id,
+        object: 'chat.completion',
+        created: response.created,
+        model: response.model,
+        choices: [
+          {
+            index: 0,
+            message: {
+              role: 'assistant',
+              content: response.choices[0]?.text || '',
+            },
+            finish_reason: response.choices[0]?.finish_reason || 'stop',
+          },
+        ],
+        usage: response.usage,
+      };
+
+      return convertOpenAIToGemini(chatResponse as any);
     } catch (error: unknown) {
       debugLogger.error('Error in generateCodexContent:', error);
       throw error;
     }
+  }
+
+  /**
+   * Convert messages array to a single prompt string for completions API
+   */
+  private convertMessagesToPrompt(messages: any[]): string {
+    return messages
+      .map((msg) => {
+        const role = msg.role === 'system' ? 'System' : msg.role === 'user' ? 'User' : 'Assistant';
+        return `${role}: ${msg.content}`;
+      })
+      .join('\n\n') + '\n\nAssistant:';
   }
 }
