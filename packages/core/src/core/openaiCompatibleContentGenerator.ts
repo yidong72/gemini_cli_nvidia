@@ -188,40 +188,49 @@ export class OpenAICompatibleContentGenerator implements ContentGenerator {
   }
 
   /**
-   * Generate content using the completions endpoint (for codex models)
+   * Generate content using the Responses API (for codex models)
    */
   private async generateCodexContent(
     openaiParams: any,
   ): Promise<GenerateContentResponse> {
     try {
-      // Codex models use the legacy completions API, not chat completions
-      // Convert messages array to a single prompt string
-      const prompt = this.convertMessagesToPrompt(openaiParams.messages);
+      // Codex models use the Responses API with a different format
+      // Convert messages to the input format expected by responses.create()
+      const input = openaiParams.messages.map((msg: any) => ({
+        role: msg.role,
+        content: [
+          {
+            type: 'input_text',
+            text: msg.content,
+          },
+        ],
+      }));
 
-      const response = await this.client.completions.create({
+      const response = await (this.client as any).responses.create({
         model: openaiParams.model,
-        prompt: prompt,
+        input: input,
         temperature: openaiParams.temperature,
         max_tokens: openaiParams.max_tokens,
-        top_p: openaiParams.top_p,
-        stop: openaiParams.stop,
-        stream: false,
       });
 
-      // Convert completions response to chat format for our converter
+      // The response has output[0] for reasoning and output[1] for the message
+      // Extract the actual message content from output[1]
+      const messageContent = response.output?.[1]?.content?.[0]?.text || '';
+
+      // Convert responses format to chat completion format for our converter
       const chatResponse: any = {
-        id: response.id,
+        id: response.id || 'codex-response',
         object: 'chat.completion',
-        created: response.created,
-        model: response.model,
+        created: Date.now(),
+        model: openaiParams.model,
         choices: [
           {
             index: 0,
             message: {
               role: 'assistant',
-              content: response.choices[0]?.text || '',
+              content: messageContent,
             },
-            finish_reason: response.choices[0]?.finish_reason || 'stop',
+            finish_reason: 'stop',
           },
         ],
         usage: response.usage,
@@ -232,17 +241,5 @@ export class OpenAICompatibleContentGenerator implements ContentGenerator {
       debugLogger.error('Error in generateCodexContent:', error);
       throw error;
     }
-  }
-
-  /**
-   * Convert messages array to a single prompt string for completions API
-   */
-  private convertMessagesToPrompt(messages: any[]): string {
-    return messages
-      .map((msg) => {
-        const role = msg.role === 'system' ? 'System' : msg.role === 'user' ? 'User' : 'Assistant';
-        return `${role}: ${msg.content}`;
-      })
-      .join('\n\n') + '\n\nAssistant:';
   }
 }
