@@ -75,7 +75,7 @@ This implementation adds support for NVIDIA's OpenAI-compatible API (https://inf
 
 ```bash
 # Primary configuration (required)
-export NVIDIA_API_KEY="sk-lomrjdkV32WrtKpHoIJUPg"
+export NVIDIA_API_KEY="your-nvidia-api-key-here"
 
 # Optional configurations
 export NVIDIA_BASE_URL="https://inference-api.nvidia.com/v1"  # Default value
@@ -92,7 +92,7 @@ When `NVIDIA_API_KEY` is set and no specific provider is requested, NVIDIA becom
 
 ```bash
 # Set the API key
-export NVIDIA_API_KEY="sk-lomrjdkV32WrtKpHoIJUPg"
+export NVIDIA_API_KEY="your-nvidia-api-key-here"
 
 # Use with default model (will auto-select NVIDIA if API key is set)
 gemini "Hello, world!"
@@ -236,7 +236,7 @@ unset NVIDIA_API_KEY
 gemini --model nvidia:claude "Hello"  # Should show error about missing API key
 
 # 5. Restore and test again
-export NVIDIA_API_KEY="sk-lomrjdkV32WrtKpHoIJUPg"
+export NVIDIA_API_KEY="your-nvidia-api-key-here"
 gemini --model nvidia:codex "Write a function to reverse a string"
 ```
 

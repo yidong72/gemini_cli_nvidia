@@ -220,11 +220,11 @@ export const DEFAULT_MODEL_CONFIGS: ModelConfigServiceConfig = {
       },
     },
     // NVIDIA model configs
-    // Note: Thinking config is enabled for NVIDIA models. For Claude models
-    // (like claude-opus-4-5), thinking is inherent to the model and happens
-    // internally, even though the OpenAI-compatible API doesn't have explicit
-    // thinking parameters. The thinking config ensures consistency with Gemini's
-    // chat experience and enables thought tracking on the client side.
+    // Note: All NVIDIA models support thinking/reasoning via actual API parameters:
+    // - Claude models (aws/anthropic/*): Use Extended Thinking API with budget_tokens
+    // - GPT-OSS models: Use Reasoning Effort API (low/medium/high)
+    // - GPT-5.2 Codex: Uses Responses API with built-in reasoning
+    // The thinkingConfig enables API-level reasoning control, not just client-side tracking.
     // Claude models via NVIDIA don't accept both temperature and topP, so we
     // only set temperature and explicitly set topP to undefined to prevent inheritance.
     'nvidia-base': {

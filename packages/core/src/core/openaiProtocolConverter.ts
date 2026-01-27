@@ -80,6 +80,48 @@ export function convertGeminiToOpenAI(
       openaiParams.stop = params.config.stopSequences;
     }
 
+    // Add thinking/reasoning support for NVIDIA models
+    if ((params.config as any).thinkingConfig) {
+      const thinkingConfig = (params.config as any).thinkingConfig;
+      const model = params.model || '';
+
+      // Claude models (aws/anthropic/*): Use Extended Thinking
+      if (model.includes('claude')) {
+        if (thinkingConfig.includeThoughts) {
+          const budgetTokens = thinkingConfig.thinkingBudget || 31999;
+          (openaiParams as any).thinking = {
+            type: 'enabled',
+            budget_tokens: budgetTokens,
+          };
+          // Temperature must be 1 when thinking is enabled
+          openaiParams.temperature = 1;
+          // Ensure max_tokens > budget_tokens
+          if (!openaiParams.max_tokens || openaiParams.max_tokens <= budgetTokens) {
+            openaiParams.max_tokens = budgetTokens + 5000;
+          }
+        }
+      }
+      // GPT models (nvidia/openai/*, but NOT codex): Use Reasoning Effort
+      else if (model.includes('gpt-oss') || (model.includes('gpt') && !model.includes('codex'))) {
+        if (thinkingConfig.includeThoughts) {
+          // Map thinking budget to reasoning effort level
+          const budgetTokens = thinkingConfig.thinkingBudget || 8192;
+          let reasoningLevel = 'medium';
+          if (budgetTokens < 5000) {
+            reasoningLevel = 'low';
+          } else if (budgetTokens > 15000) {
+            reasoningLevel = 'high';
+          }
+          (openaiParams as any).reasoning_effort = reasoningLevel;
+        }
+      }
+      // GPT-5.2 Codex: Uses Responses API (different handling needed in caller)
+      // Mark that this model needs Responses API
+      if (model.includes('gpt-5.2-codex') || model.includes('codex')) {
+        (openaiParams as any)._needsResponsesAPI = true;
+      }
+    }
+
     // Convert tools if present
     if (params.config.tools && params.config.tools.length > 0) {
       const toolsArray: Tool[] = [];

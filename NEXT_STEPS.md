@@ -7,7 +7,7 @@ All code has been successfully implemented. The following steps will help you te
 ## Step 1: Set Up Your API Key
 
 ```bash
-export NVIDIA_API_KEY="sk-lomrjdkV32WrtKpHoIJUPg"
+export NVIDIA_API_KEY="your-nvidia-api-key-here"
 ```
 
 You can add this to your `~/.bashrc`, `~/.zshrc`, or create a `.env` file in the project root.
@@ -130,13 +130,13 @@ node packages/cli/dist/cli.js --model nvidia:claude "Hello"
 
 ```bash
 # Make sure it's exported
-export NVIDIA_API_KEY="sk-lomrjdkV32WrtKpHoIJUPg"
+export NVIDIA_API_KEY="your-nvidia-api-key-here"
 
 # Verify it's set
 echo $NVIDIA_API_KEY
 
 # Add to your shell profile for persistence
-echo 'export NVIDIA_API_KEY="sk-lomrjdkV32WrtKpHoIJUPg"' >> ~/.bashrc
+echo 'export NVIDIA_API_KEY="your-nvidia-api-key-here"' >> ~/.bashrc
 source ~/.bashrc
 ```
 
@@ -198,7 +198,7 @@ Once basic functionality is verified, consider these optional improvements:
 ```bash
 # Create .env file in project root
 cat > .env << 'EOF'
-NVIDIA_API_KEY=sk-lomrjdkV32WrtKpHoIJUPg
+NVIDIA_API_KEY=your-nvidia-api-key-here
 NVIDIA_BASE_URL=https://inference-api.nvidia.com/v1
 NVIDIA_DEFAULT_MODEL=aws/anthropic/claude-opus-4-5
 EOF
@@ -257,7 +257,7 @@ For your reference, the following documentation files have been created:
 
 ```bash
 # Set up
-export NVIDIA_API_KEY="sk-lomrjdkV32WrtKpHoIJUPg"
+export NVIDIA_API_KEY="your-nvidia-api-key-here"
 
 # Build (from project root)
 npm run build
@@ -319,7 +319,7 @@ All code has been written, tested at the TypeScript level, and documented. The n
 **Ready to test?** Follow the steps above and run:
 
 ```bash
-export NVIDIA_API_KEY="sk-lomrjdkV32WrtKpHoIJUPg"
+export NVIDIA_API_KEY="your-nvidia-api-key-here"
 npm run build
 ./test-nvidia.sh
 ```

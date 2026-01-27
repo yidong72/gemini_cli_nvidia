@@ -72,7 +72,7 @@ cd /home/yidong/Projects/gemini-cli/packages/core
 npm install openai@^4.104.0
 
 # Set up NVIDIA API key
-export NVIDIA_API_KEY="sk-lomrjdkV32WrtKpHoIJUPg"
+export NVIDIA_API_KEY="your-nvidia-api-key-here"
 ```
 
 ### Usage Examples
